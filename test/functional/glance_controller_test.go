@@ -889,7 +889,7 @@ var _ = Describe("Glance controller", func() {
 			container := ss.Spec.Template.Spec.Containers[1]
 			// Fail if glance-httpd doesn't have the right number of VolumeMounts
 			// entries
-			Expect(container.VolumeMounts).To(HaveLen(13))
+			Expect(container.VolumeMounts).To(HaveLen(14))
 			// Inspect VolumeMounts and make sure we have the Ceph MountPath
 			// provided through extraMounts
 			th.AssertVolumeMountPathExists(GlanceCephExtraMountsSecretName,

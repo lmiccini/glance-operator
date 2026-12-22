@@ -66,6 +66,11 @@ const (
 	GlanceInternalPort int32 = 9292
 	// DefaultsConfigFileName -
 	DefaultsConfigFileName = "00-config.conf"
+	// OslomessagingSnippetFileName is the file name of the oslo_messaging.conf
+	// snippet taken from the TransportURL secret. It sorts after
+	// 00-config.conf and before the 01-/02-/03- custom files, so
+	// user-provided configuration overrides the snippet's values.
+	OslomessagingSnippetFileName = "00-oslo-messaging.conf"
 	// CustomConfigFileName -
 	CustomConfigFileName = "01-config.conf"
 	// CustomServiceConfigFileName -

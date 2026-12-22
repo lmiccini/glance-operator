@@ -27,6 +27,7 @@ import (
 	glancev1 "github.com/openstack-k8s-operators/glance-operator/api/v1beta1"
 	"github.com/openstack-k8s-operators/glance-operator/internal/glance"
 	memcachedv1 "github.com/openstack-k8s-operators/infra-operator/apis/memcached/v1beta1"
+	rabbitmqv1 "github.com/openstack-k8s-operators/infra-operator/apis/rabbitmq/v1beta1"
 	topologyv1 "github.com/openstack-k8s-operators/infra-operator/apis/topology/v1beta1"
 	keystonev1 "github.com/openstack-k8s-operators/keystone-operator/api/v1beta1"
 	"github.com/openstack-k8s-operators/lib-common/modules/common/clusterdns"
@@ -335,12 +336,18 @@ var _ = Describe("Glanceapi controller", func() {
 				condition.ServiceConfigReadyCondition,
 				corev1.ConditionTrue,
 			)
+			// The queue-type dependent rabbit settings live in the snippet
+			// copied from the TransportURL secret.
+			infra.AssertOslomessagingSnippet(
+				glanceTest.GlanceSingleConfigMapData,
+				glance.OslomessagingSnippetFileName,
+				rabbitmqv1.QueueTypeQuorum,
+			)
 			secretDataMap := th.GetSecret(glanceTest.GlanceSingleConfigMapData)
 			Expect(secretDataMap).ShouldNot(BeNil())
 			configData := string(secretDataMap.Data["00-config.conf"])
-			Expect(configData).Should(ContainSubstring("rabbit_quorum_queue=true"))
-			Expect(configData).Should(ContainSubstring("rabbit_transient_quorum_queue=true"))
-			Expect(configData).Should(ContainSubstring("amqp_durable_queues=true"))
+			Expect(configData).Should(ContainSubstring("driver=messagingv2"))
+			Expect(configData).ShouldNot(ContainSubstring("rabbit_quorum_queue"))
 		})
 	})
 	When("quorum queues are enabled dynamically", func() {
@@ -368,30 +375,35 @@ var _ = Describe("Glanceapi controller", func() {
 			DeferCleanup(keystone.DeleteKeystoneAPI, keystone.CreateKeystoneAPI(glanceTest.Instance.Namespace))
 		})
 		It("updates configs when quorum queues are enabled", func() {
-			// First verify no quorum queue settings initially
+			// First verify the classic snippet initially
 			th.ExpectCondition(
 				glanceTest.GlanceSingle,
 				ConditionGetterFunc(GlanceAPIConditionGetter),
 				condition.ServiceConfigReadyCondition,
 				corev1.ConditionTrue,
 			)
+			infra.AssertOslomessagingSnippet(
+				glanceTest.GlanceSingleConfigMapData,
+				glance.OslomessagingSnippetFileName,
+				rabbitmqv1.QueueTypeMirrored,
+			)
 			secretDataMap := th.GetSecret(glanceTest.GlanceSingleConfigMapData)
 			configData := string(secretDataMap.Data["00-config.conf"])
-			Expect(configData).ShouldNot(ContainSubstring("rabbit_quorum_queue=true"))
+			Expect(configData).ShouldNot(ContainSubstring("rabbit_quorum_queue"))
 
-			// Enable quorum queues by updating the secret
-			secret := th.GetSecret(types.NamespacedName{Namespace: glanceTest.Instance.Namespace, Name: glanceTest.RabbitmqSecretName})
-			_ = k8sClient.Delete(ctx, &secret)
-			infra.CreateTransportURLSecret(glanceTest.Instance.Namespace, glanceTest.RabbitmqSecretName, true)
+			// Enable quorum queues as the infra-operator TransportURL
+			// controller would on a queue type change.
+			infra.UpdateTransportURLSecretQueueType(types.NamespacedName{
+				Namespace: glanceTest.Instance.Namespace,
+				Name:      glanceTest.RabbitmqSecretName,
+			}, rabbitmqv1.QueueTypeQuorum)
 
-			// Verify quorum queue settings are now present
-			Eventually(func(g Gomega) {
-				secretDataMap := th.GetSecret(glanceTest.GlanceSingleConfigMapData)
-				configData := string(secretDataMap.Data["00-config.conf"])
-				g.Expect(configData).Should(ContainSubstring("rabbit_quorum_queue=true"))
-				g.Expect(configData).Should(ContainSubstring("rabbit_transient_quorum_queue=true"))
-				g.Expect(configData).Should(ContainSubstring("amqp_durable_queues=true"))
-			}, timeout, interval).Should(Succeed())
+			// Verify the snippet follows the new queue type
+			infra.AssertOslomessagingSnippet(
+				glanceTest.GlanceSingleConfigMapData,
+				glance.OslomessagingSnippetFileName,
+				rabbitmqv1.QueueTypeQuorum,
+			)
 		})
 	})
 	Context("GlanceAPI is deployed with S3 backend and TLS is enabled", func() {
@@ -666,7 +678,7 @@ var _ = Describe("Glanceapi controller", func() {
 			Expect(ss.Spec.Template.Spec.InitContainers).To(BeEmpty())
 
 			container := ss.Spec.Template.Spec.Containers[1]
-			Expect(container.VolumeMounts).To(HaveLen(12))
+			Expect(container.VolumeMounts).To(HaveLen(13))
 			Expect(container.Image).To(Equal(glanceTest.ContainerImage))
 			Expect(container.LivenessProbe.HTTPGet.Port.IntVal).To(Equal(int32(9292)))
 			Expect(container.ReadinessProbe.HTTPGet.Port.IntVal).To(Equal(int32(9292)))
@@ -684,7 +696,7 @@ var _ = Describe("Glanceapi controller", func() {
 
 			// Check the glance-api container
 			container := ss.Spec.Template.Spec.Containers[1]
-			Expect(container.VolumeMounts).To(HaveLen(12))
+			Expect(container.VolumeMounts).To(HaveLen(13))
 			Expect(container.Image).To(Equal(glanceTest.ContainerImage))
 			Expect(container.LivenessProbe.HTTPGet.Port.IntVal).To(Equal(int32(9292)))
 			Expect(container.ReadinessProbe.HTTPGet.Port.IntVal).To(Equal(int32(9292)))
@@ -924,7 +936,7 @@ var _ = Describe("Glanceapi controller", func() {
 			Expect(ss.Spec.Template.Spec.Containers).To(HaveLen(2))
 
 			container := ss.Spec.Template.Spec.Containers[1]
-			Expect(container.VolumeMounts).To(HaveLen(12))
+			Expect(container.VolumeMounts).To(HaveLen(13))
 			Expect(container.Image).To(Equal(glanceTest.ContainerImage))
 			Expect(container.LivenessProbe.HTTPGet.Port.IntVal).To(Equal(int32(9292)))
 			Expect(container.ReadinessProbe.HTTPGet.Port.IntVal).To(Equal(int32(9292)))
@@ -979,7 +991,7 @@ var _ = Describe("Glanceapi controller", func() {
 			Expect(ss.Spec.Template.Spec.Containers).To(HaveLen(2))
 
 			container := ss.Spec.Template.Spec.Containers[1]
-			Expect(container.VolumeMounts).To(HaveLen(12))
+			Expect(container.VolumeMounts).To(HaveLen(13))
 			Expect(container.Image).To(Equal(glanceTest.ContainerImage))
 			Expect(container.LivenessProbe.HTTPGet.Port.IntVal).To(Equal(int32(9292)))
 			Expect(container.ReadinessProbe.HTTPGet.Port.IntVal).To(Equal(int32(9292)))

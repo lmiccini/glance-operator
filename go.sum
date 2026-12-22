@@ -96,6 +96,8 @@ github.com/kr/text v0.2.0 h1:5Nx0Ya0ZqY2ygV366QzturHI13Jq95ApcVaJBhpS+AY=
 github.com/kr/text v0.2.0/go.mod h1:eLer722TekiGuMkidMxC/pM04lWEeraHUUmBw8l2grE=
 github.com/kylelemons/godebug v1.1.0 h1:RPNrshWIDI6G2gRW9EHilWtl7Z6Sb1BR0xunSBf0SNc=
 github.com/kylelemons/godebug v1.1.0/go.mod h1:9/0rRGxNHcop5bhtWyNeEfOS8JIWk580+fNqagV/RAw=
+github.com/lmiccini/infra-operator/apis v0.0.0-20261222140215-f3a725fa972e h1:XQAJdcKfOkipMfS7g3uwZVHYBBpeIr99GoRpSiShisI=
+github.com/lmiccini/infra-operator/apis v0.0.0-20261222140215-f3a725fa972e/go.mod h1:4XFhYKUdfGUjM5qdjj4A7bzrX+rjthaRId9A9zqyY8A=
 github.com/mailru/easyjson v0.9.0 h1:PrnmzHw7262yW8sTBwxi1PdJA3Iw/EKBa8psRf7d9a4=
 github.com/mailru/easyjson v0.9.0/go.mod h1:1+xMtQp2MRNVL/V1bOzuP3aP8VNwRW55fQUto+XFtTU=
 github.com/maruel/natural v1.1.1 h1:Hja7XhhmvEFhcByqDoHz9QZbkWey+COd9xWfCfn1ioo=
@@ -120,8 +122,6 @@ github.com/openstack-k8s-operators/cinder-operator/api v0.6.1-0.20261210103224-f
 github.com/openstack-k8s-operators/cinder-operator/api v0.6.1-0.20261210103224-f599581fb06e/go.mod h1:j0BuBswtKCJpr3I4qDU/eycLbHBGrPg7snLXxQWTGnE=
 github.com/openstack-k8s-operators/horizon-operator/api v0.6.1-0.20261210101150-fad5a099b5da h1:xUST45miHCCfuunZ+ujFrXBxJs77g3o/8EPkufjAi6U=
 github.com/openstack-k8s-operators/horizon-operator/api v0.6.1-0.20261210101150-fad5a099b5da/go.mod h1:cH4b4n8F87O6knezHZxN6SSDyHs7Y7h4GW6DMWztTr0=
-github.com/openstack-k8s-operators/infra-operator/apis v0.6.1-0.20261211134856-d33697753c5c h1:t70C8TL9pHWjdhTfVSkN4sFyDH8JJSkTZQJ5UBCrf94=
-github.com/openstack-k8s-operators/infra-operator/apis v0.6.1-0.20261211134856-d33697753c5c/go.mod h1:I3HYQHpmzkBjD/kkMMX7xX2x1aquONwBvzsLiqm/9Zw=
 github.com/openstack-k8s-operators/keystone-operator/api v0.6.1-0.20261205185406-e437366cc7d0 h1:14nGb2EbyKVeGDBjqS8FiEArDtr3Np6xfhokv+gzTl0=
 github.com/openstack-k8s-operators/keystone-operator/api v0.6.1-0.20261205185406-e437366cc7d0/go.mod h1:vJAcIlY0M1nhL/ebdy06e0z9EQzVNAMI/Scn0uIGvM4=
 github.com/openstack-k8s-operators/lib-common/modules/common v0.6.1-0.20261210075741-fca0758a014d h1:jFiVXgb4ATDoD+LmIbbEQd/eUDjCpLP9EW7uRS1KaQc=

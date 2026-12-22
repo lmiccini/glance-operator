@@ -175,6 +175,12 @@ func GetVolumeMounts(
 		},
 		{
 			Name:      "config-data",
+			MountPath: "/etc/glance/glance.conf.d/" + OslomessagingSnippetFileName,
+			SubPath:   OslomessagingSnippetFileName,
+			ReadOnly:  true,
+		},
+		{
+			Name:      "config-data",
 			MountPath: "/etc/glance/glance.conf.d/" + CustomServiceConfigFileName,
 			SubPath:   CustomServiceConfigFileName,
 			ReadOnly:  true,
